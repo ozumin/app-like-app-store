@@ -5,6 +5,7 @@
 //  Created by Mizuo Nagayama on 2021/05/23.
 //
 
+import SwiftUI
 import UIKit
 
 enum SectionLayoutKind: Int {
@@ -25,14 +26,29 @@ enum SectionKind: Int {
 
 class ViewController: UIViewController {
 
+    private let featuredCellRegistration = UICollectionView.CellRegistration<UICollectionViewListCell, App> { (cell, indexPath, app) in
+        cell.contentConfiguration = UIHostingConfiguration {
+            FeaturedAppCellView(app: app)
+        }
+    }
+
+    private let mediumCellRegistration = UICollectionView.CellRegistration<UICollectionViewListCell, App> { (cell, indexPath, app) in
+        cell.contentConfiguration = UIHostingConfiguration {
+            MediumTableAppCellView(app: app)
+        }
+    }
+
+    private let smallCellRegistration = UICollectionView.CellRegistration<UICollectionViewListCell, App> { (cell, indexPath, app) in
+        cell.contentConfiguration = UIHostingConfiguration {
+            SmallTableAppCellView(app: app)
+        }
+    }
+
     var sectionLayoutList: [SectionKind: SectionLayoutKind] = [:]
 
     lazy var collectionView: UICollectionView = {
         let layout = self.createLayout()
         let collectionView = UICollectionView(frame: self.view.frame, collectionViewLayout: layout)
-        collectionView.register(FeaturedAppCell.self, forCellWithReuseIdentifier: "FeaturedAppCell")
-        collectionView.register(MediumTableAppCell.self, forCellWithReuseIdentifier: "MediumTableAppCell")
-        collectionView.register(SmallTableAppCell.self, forCellWithReuseIdentifier: "SmallTableAppCell")
         collectionView.backgroundColor = .systemBackground
         return collectionView
     }()
@@ -45,22 +61,13 @@ class ViewController: UIViewController {
 
             switch layoutKind {
             case .featured:
-                let cell = collectionView.dequeueReusableCell(withReuseIdentifier: "FeaturedAppCell", for: indexPath)
-                if let cell = cell as? FeaturedAppCell {
-                    cell.configure(app: app)
-                }
+                let cell = collectionView.dequeueConfiguredReusableCell(using: self.featuredCellRegistration, for: indexPath, item: app)
                 return cell
             case .mediumTable:
-                let cell = collectionView.dequeueReusableCell(withReuseIdentifier: "MediumTableAppCell", for: indexPath)
-                if let cell = cell as? MediumTableAppCell {
-                    cell.configure(app: app)
-                }
+                let cell = collectionView.dequeueConfiguredReusableCell(using: self.mediumCellRegistration, for: indexPath, item: app)
                 return cell
             case .smallTable:
-                let cell = collectionView.dequeueReusableCell(withReuseIdentifier: "SmallTableAppCell", for: indexPath)
-                if let cell = cell as? SmallTableAppCell {
-                    cell.configure(app: app)
-                }
+                let cell = collectionView.dequeueConfiguredReusableCell(using: self.smallCellRegistration, for: indexPath, item: app)
                 return cell
             }
         }
@@ -145,7 +152,7 @@ class ViewController: UIViewController {
                 item.contentInsets = NSDirectionalEdgeInsets(top: 0, leading: 5, bottom: 0, trailing: 5)
 
                 let groupSize = NSCollectionLayoutSize(widthDimension: .fractionalWidth(0.9), heightDimension: .fractionalWidth(0.65))
-                let group = NSCollectionLayoutGroup.vertical(layoutSize: groupSize, subitem: item, count: 3)
+                let group = NSCollectionLayoutGroup.vertical(layoutSize: groupSize, repeatingSubitem: item, count: 3)
 
                 let section = NSCollectionLayoutSection(group: group)
 
